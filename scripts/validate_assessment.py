@@ -16,28 +16,32 @@ LEVELS = {"高", "中", "低"}
 EVIDENCE_STATES = {"已确认", "推测", "公开资料未确认"}
 SOURCE_TYPES = {"官网", "官方领英", "政府/注册", "公司文件", "项目业主/政府", "行业组织", "可靠媒体", "其他"}
 CATALOG_PRODUCTS = {
-    "Silicon Carbide (SiC) – Grain, Powder and Briquette",
     "Dead Burned Magnesite",
-    "Fused Magnesite – including Large Crystal Fused Magnesite",
-    "Caustic Calcined Magnesite (CCM) – including Feeding and Fertilizer Grade CCM",
-    "Magnesia Carbon Bricks",
+    "Caustic Calcined Magnesite",
+    "Fused Magnesite",
+    "Silicon Carbide",
     "Fused Silica",
-    "Casting Wax",
+    "Calcium Aluminate",
+    "Tabular Alumina",
+    "White Fused Alumina",
+    "Brown Fused Alumina",
+    "Steel Fiber",
+    "Steel Rod",
+    "Spinel / Alumina-Magnesia",
+    "High Alumina Cement",
+    "Magnesia Bricks",
+    "Magnesia Carbon Bricks",
     "Sprue Cup / Sprue Bowl",
     "Aluminum Silicon Ceramic Crucible",
     "Ceramic Core",
-    "Tabular Alumina",
-    "Brown Fused Alumina (BFA)",
-    "White Fused Alumina (WFA)",
+    "Graphite Electrode",
+    "Wax for Precision Casting",
     "Bauxite",
     "Chamotte",
     "Mullite",
-    "High Alumina Cement",
-    "Steel Fiber",
-    "Calcium Aluminate",
-    "Spinel / Alumina-Magnesia Spinel",
-    "Graphite Electrode",
-    "Ferro Silicon Nitride (HS Code 28500019)",
+    "Fumed Silica",
+    "Calcined Alpha Alumina",
+    "Calcium Aluminate Cement & PAC",
 }
 COMPONENT_LIMITS = {
     "process_need": 30,
@@ -48,9 +52,10 @@ COMPONENT_LIMITS = {
 }
 MAGNESIA_PRODUCTS = {
     "Dead Burned Magnesite",
-    "Fused Magnesite – including Large Crystal Fused Magnesite",
+    "Fused Magnesite",
+    "Magnesia Bricks",
     "Magnesia Carbon Bricks",
-    "Spinel / Alumina-Magnesia Spinel",
+    "Spinel / Alumina-Magnesia",
 }
 
 
@@ -257,7 +262,7 @@ def check_evidence_ids(value: Any, source_ids: set[str], prefix: str, errors: li
 
 def make_case(*, high: bool = True, invalid_graphite: bool = False) -> dict[str, Any]:
     process = "induction furnace" if invalid_graphite else "EAF"
-    product = "Graphite Electrode" if high or invalid_graphite else "Casting Wax"
+    product = "Graphite Electrode" if high or invalid_graphite else "Wax for Precision Casting"
     return {
         "company": "Self Test Company",
         "identity_status": "confirmed",
@@ -307,10 +312,18 @@ def self_test() -> int:
     high = validate(make_case(high=True))
     low = validate(make_case(high=False))
     invalid = validate(make_case(high=True, invalid_graphite=True))
+    new_product_case = make_case(high=False)
+    new_product_case["procurement_directions"][0]["product"] = "Fumed Silica"
+    new_product = validate(new_product_case)
+    retired_product_case = make_case(high=False)
+    retired_product_case["procurement_directions"][0]["product"] = "Ferro Silicon Nitride (HS Code 28500019)"
+    retired_product = validate(retired_product_case)
     checks = [
         (high["valid"] and high["score"] == 85 and high["level"] == "高", "high EAF case"),
         (low["valid"] and low["score"] == 20 and low["level"] == "低", "low evidence-capped case"),
         (not invalid["valid"] and any("Graphite Electrode" in error for error in invalid["errors"]), "invalid graphite case"),
+        (new_product["valid"], "new catalog product case"),
+        (not retired_product["valid"], "retired catalog product case"),
     ]
     failed = [name for passed, name in checks if not passed]
     result = {"valid": not failed, "tests": len(checks), "failed": failed}
