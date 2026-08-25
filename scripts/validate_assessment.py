@@ -44,11 +44,11 @@ CATALOG_PRODUCTS = {
     "Calcium Aluminate Cement & PAC",
 }
 COMPONENT_LIMITS = {
-    "process_need": 30,
-    "catalog_fit": 25,
-    "purchase_or_channel_likelihood": 20,
-    "demand_recurrence": 15,
-    "commercial_access": 10,
+    "production_process_need": 30,
+    "catalog_fit": 30,
+    "consumption_intensity": 20,
+    "demand_recurrence": 10,
+    "company_role_fit": 10,
 }
 MAGNESIA_PRODUCTS = {
     "Dead Burned Magnesite",
@@ -77,7 +77,6 @@ def score_level(score: int) -> str:
 def validate(data: dict[str, Any]) -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
-    caps: list[str] = []
 
     if not isinstance(data.get("company"), str) or not data["company"].strip():
         errors.append("company must be a non-empty string")
@@ -166,25 +165,7 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
     if not str(match.get("rationale", "")).strip():
         errors.append("match.rationale must be non-empty")
 
-    cap = 100
-    if identity == "ambiguous":
-        cap = min(cap, 49)
-        caps.append("identity ambiguous: 49")
-    if match.get("relevant_process_or_business_confirmed") is False:
-        cap = min(cap, 49)
-        caps.append("no confirmed relevant process/business: 49")
-    if match.get("only_industry_label") is True:
-        cap = min(cap, 69)
-        caps.append("industry label only: 69")
-    if match.get("official_core_evidence") is False:
-        cap = min(cap, 79)
-        caps.append("no official core evidence: 79")
-    if relationship == "同行" and match.get("sourcing_or_channel_signal_confirmed") is False:
-        cap = min(cap, 54)
-        caps.append("peer without sourcing/channel signal: 54")
-
-    capped_total = min(total, cap)
-    score = capped_total - capped_total % 5
+    score = total - total % 5
     level = score_level(score)
 
     processes = data.get("confirmed_processes")
@@ -245,7 +226,6 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
         "raw_total": total,
         "score": score,
         "level": level,
-        "caps_applied": caps,
         "errors": errors,
         "warnings": warnings,
     }
@@ -277,11 +257,11 @@ def make_case(*, high: bool = True, invalid_graphite: bool = False) -> dict[str,
         },
         "match": {
             "components": {
-                "process_need": 28 if high else 8,
-                "catalog_fit": 23 if high else 5,
-                "purchase_or_channel_likelihood": 17 if high else 3,
-                "demand_recurrence": 14 if high else 2,
-                "commercial_access": 6 if high else 2,
+                "production_process_need": 28 if high else 8,
+                "catalog_fit": 26 if high else 5,
+                "consumption_intensity": 17 if high else 3,
+                "demand_recurrence": 9 if high else 2,
+                "company_role_fit": 8 if high else 2,
             },
             "only_industry_label": not high,
             "relevant_process_or_business_confirmed": high,
@@ -320,7 +300,7 @@ def self_test() -> int:
     retired_product = validate(retired_product_case)
     checks = [
         (high["valid"] and high["score"] == 85 and high["level"] == "高", "high EAF case"),
-        (low["valid"] and low["score"] == 20 and low["level"] == "低", "low evidence-capped case"),
+        (low["valid"] and low["score"] == 20 and low["level"] == "低", "low product-fit case"),
         (not invalid["valid"] and any("Graphite Electrode" in error for error in invalid["errors"]), "invalid graphite case"),
         (new_product["valid"], "new catalog product case"),
         (not retired_product["valid"], "retired catalog product case"),

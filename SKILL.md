@@ -20,6 +20,8 @@ Read both files before researching:
 - `references/aceler-products.md` for the fixed catalog and process-to-product rules.
 - `references/report-contract.md` for role definitions, scoring, evidence standards, and the output contract.
 
+`references/product-application-evidence.md` is the audit trail behind the product mappings. Read it when a company exposes a process not already covered by the concise rules, when a mapping is challenged, or before changing the fixed catalog/process rules. It proves only that a product can serve an application; it never proves that a named company buys it.
+
 ## Workflow
 
 ### 1. Resolve the legal/business entity
@@ -95,9 +97,9 @@ Create a structured assessment following `references/report-contract.md`. Run:
 python3 scripts/validate_assessment.py /absolute/path/to/assessment.json
 ```
 
-Use the returned `score`, `level`, `caps_applied`, `errors`, and `warnings`. Fix validation errors before reporting. Do not override the computed percentage or level by intuition.
+Use the returned `score`, `level`, `errors`, and `warnings`. Fix validation errors before reporting. Do not override the computed percentage or level by intuition.
 
-The score measures the primary opportunity. If direct-purchase fit and channel fit differ materially, make the primary relationship explicit and report the secondary percentage separately as a clearly labeled estimate.
+The score measures product and process fit only. Procurement likelihood, supplier status, certification, access, geography, and source count must not change it; record those separately as confidence, research status, entry barrier, evidence status, or next questions.
 
 Keep evidence confidence and market-entry barrier separate from the match score. A large steel group can have high product fit and simultaneously have a high supplier-entry barrier.
 

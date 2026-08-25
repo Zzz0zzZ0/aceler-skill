@@ -6,7 +6,7 @@
 - `推测`: a reasonable process/product inference exists, but the company-specific purchase or application is not published.
 - `公开资料未确认`: the required fact was searched for but not established publicly.
 
-Never convert a general industry convention into an `已确认` company purchase. A source proves only what it actually states.
+Never convert a general industry convention into an `已确认` company purchase. A source proves only what it actually states. A refractory manufacturer's finished product or product-family listing proves its output, not its raw-material input. It can support a technically mapped raw-material direction, but that direction remains `推测` unless the source directly confirms the exact input, purchase, or use.
 
 ## Role definitions
 
@@ -20,6 +20,10 @@ Never convert a general industry convention into an `已确认` company purchase
 - `同行`: substantially overlaps Aceler's supplier/trading scope and is not better described by a more concrete operating role.
 - `其他/公开资料不足`: none of the above is supportable.
 
+Decide the operational role in this order: first use evidence to identify the company's main revenue activity. Manufacturing refractory bricks, monolithics, precast products, or refractory formulations means `耐材生产商`; operating a production process that consumes relevant products means `终端用户`; designing, specifying, installing, repairing, commissioning, or procuring industrial projects means `工程公司`; reselling with an established territory, inventory, logistics, technical service, or brand representation means `分销商`; general material buying/selling means `贸易商`. Use `同行` only when the main supply scope overlaps Aceler's and no more specific operating role applies; use `其他/公开资料不足` only when evidence supports no specific role. `supplier`, `complete supplier`, `partner`, and `representative` do not by themselves prove manufacturing, and an equipment OEM is not `其他/公开资料不足` merely because it does not buy raw materials. `role_judgment.reason` must name the evidence-supported action (manufactures, resells, designs, installs, or operates), not only an industry label. Judge the commercial relationship to Aceler independently; it must not change the operational role, and a concrete operating role takes priority over `同行` or `其他/公开资料不足`.
+
+A manufacturer of grinding wheels, cutting discs, coated abrasives, nonwoven abrasives, or polishing media is a `终端用户` of mapped abrasive grains. Do not label it `耐材生产商` unless it also manufactures refractory shapes, monolithics, precast refractory products, or refractory formulations.
+
 ### Commercial relationship to Aceler
 
 - `潜在客户`: credible direct purchase/consumption or raw-material sourcing opportunity.
@@ -29,27 +33,40 @@ Never convert a general industry convention into an `已确认` company purchase
 
 ## Score rubric
 
-Score the primary commercial opportunity with five integer components:
+Score the product and process fit with five integer components:
 
-- `process_need` — 0–30: strength of the confirmed process/application need.
-- `catalog_fit` — 0–25: number and specificity of Aceler catalog products that technically map to it.
-- `purchase_or_channel_likelihood` — 0–20: evidence that this entity buys, specifies, installs, formulates, distributes, or controls the route.
-- `demand_recurrence` — 0–15: likelihood of recurring consumption rather than a one-off or remote possibility.
-- `commercial_access` — 0–10: realistic accessibility after procurement structure, geography, incumbents, and qualification burden.
+- `production_process_need` — 0–30: strength of the confirmed production process or application need.
+- `catalog_fit` — 0–30: number and specificity of Aceler catalog products that technically map to it.
+- `consumption_intensity` — 0–20: likely material intensity of the relevant process or application.
+- `demand_recurrence` — 0–10: likelihood of recurring consumption rather than a one-off or remote possibility.
+- `company_role_fit` — 0–10: fit between the company's operating role and a product-led Aceler route.
 
-The validator sums the components, applies evidence caps, and rounds down to the nearest 5 to avoid false precision.
+The validator sums the components and rounds down to the nearest 5 to avoid false precision. Procurement evidence, supplier status, certification, access, geography, and source count do not change this score; keep them in confidence, research status, entry barrier, evidence status, or next question.
+
+Use these anchors consistently:
+
+| Component | None | Weak/remote | Relevant | Strong/core |
+|---|---:|---:|---:|---:|
+| `production_process_need` | 0 | 8–12 | 18–22 | 25–30 |
+| `catalog_fit` | 0 | 8–12 | 18–22 | 25–30 |
+| `consumption_intensity` | 0 | 4–7 | 10–14 | 16–20 |
+| `demand_recurrence` | 0 | 2–4 | 5–7 | 8–10 |
+| `company_role_fit` | 0 | 2–4 | 5–7 | 8–10 |
+
+`company_role_fit` means suitability of the operating role for a product-led route, not ease of sale. A confirmed refractory manufacturer can be strong/core because it repeatedly consumes raw materials, even when its suppliers, tenders, or willingness to buy from Aceler are not public. Being a competitor or a large group must not reduce the product/process score. A broad refractory manufacturer with several direct catalog mappings will normally score high; put uncertainty about actual sourcing in `confidence`, `evidence_status`, and `next_question`.
+
+Use these cross-company calibration ranges as consistency checks, not automatic scores:
+
+- A confirmed broad refractory manufacturer with at least three credible catalog mappings will normally fall in `80–95`. Unknown suppliers or competitive overlap do not lower that range.
+- A confirmed abrasive manufacturer using at least one mapped abrasive grain will normally fall in `55–75`; evidence of multiple mapped grain families or broad recurring production can support `65–80`. Lack of a public supplier or purchase record does not lower product/process fit.
+- A confirmed cement plant has non-zero refractory product/process fit even when it buys installed systems through an EPC or maintenance contractor. With only plant-level evidence and no kiln/lining detail, it will normally fall in `25–45`; stronger kiln/application evidence can support a higher score.
+- An equipment OEM that neither formulates nor procures relevant materials will normally fall in `0–20`.
+- An induction-equipment OEM with an officially confirmed melting application normally has a `20–40` technical/channel fit even when its consumable package and procurement role remain unconfirmed.
+- A confirmed generic ready-mix concrete producer without published fiber-reinforced or specialty formulations must total `10–20` through a conditional Steel Fiber route; `4 + 5 + 2 + 2 + 2 = 15` is a suitable five-component baseline. Keep Steel Fiber low priority and `推测`. Only documented specialty-concrete inputs can support a higher score or additional directions; it is not a cement kiln operator.
 
 - `高`: 80–100
 - `中`: 55–79
 - `低`: 0–54
-
-Evidence caps:
-
-- `identity_status=ambiguous`: maximum 49.
-- `relevant_process_or_business_confirmed=false`: maximum 49.
-- `only_industry_label=true`: maximum 69.
-- `official_core_evidence=false`: maximum 79.
-- primary `commercial_relationship=同行` with no supported sourcing/channel signal: maximum 54.
 
 Set `confidence` independently:
 
@@ -81,11 +98,11 @@ Prepare a UTF-8 JSON file in this shape before writing the final answer:
   },
   "match": {
     "components": {
-      "process_need": 28,
-      "catalog_fit": 23,
-      "purchase_or_channel_likelihood": 17,
-      "demand_recurrence": 14,
-      "commercial_access": 6
+      "production_process_need": 28,
+      "catalog_fit": 26,
+      "consumption_intensity": 17,
+      "demand_recurrence": 9,
+      "company_role_fit": 8
     },
     "only_industry_label": false,
     "relevant_process_or_business_confirmed": true,
@@ -93,7 +110,7 @@ Prepare a UTF-8 JSON file in this shape before writing the final answer:
     "sourcing_or_channel_signal_confirmed": true,
     "confidence": "高",
     "entry_barrier": "高",
-    "rationale": "Confirmed EAF and recurring refractory applications; supplier onboarding remains demanding."
+    "rationale": "Confirmed EAF and recurring refractory applications create strong demand across several Aceler catalog products."
   },
   "confirmed_processes": ["EAF", "LF", "continuous casting"],
   "confirmed_lining_systems": [],
@@ -146,7 +163,7 @@ Run `python3 scripts/validate_assessment.py assessment.json`. Use its computed s
 - [高/中/低]（约 [validator score]%）
 - 证据置信度：[高/中/低]
 - 进入门槛：[高/中/低]
-- 评分依据：[only the factors that changed the score]
+- 评分依据：[only the five product/process scoring components]
 
 ## 主要采购方向
 
