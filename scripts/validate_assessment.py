@@ -50,15 +50,6 @@ COMPONENT_LIMITS = {
     "demand_recurrence": 10,
     "company_role_fit": 10,
 }
-MAGNESIA_PRODUCTS = {
-    "Dead Burned Magnesite",
-    "Fused Magnesite",
-    "Magnesia Bricks",
-    "Magnesia Carbon Bricks",
-    "Spinel / Alumina-Magnesia",
-}
-
-
 def is_http_url(value: Any) -> bool:
     if not isinstance(value, str):
         return False
@@ -172,7 +163,6 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(processes, list) or not all(isinstance(item, str) for item in processes):
         errors.append("confirmed_processes must be a list of strings")
         processes = []
-    normalized_processes = {item.strip().lower() for item in processes}
     lining_systems = data.get("confirmed_lining_systems", [])
     if not isinstance(lining_systems, list) or not all(isinstance(item, str) for item in lining_systems):
         errors.append("confirmed_lining_systems must be a list of strings")
@@ -206,20 +196,12 @@ def validate(data: dict[str, Any]) -> dict[str, Any]:
                 errors.append(f"{prefix}.{field} must be non-empty")
         check_evidence_ids(direction.get("evidence_ids"), source_ids, prefix, errors)
 
-        if product == "Graphite Electrode" and not ({"eaf", "electric arc furnace"} & normalized_processes):
-            errors.append(f"{prefix}: Graphite Electrode requires confirmed EAF evidence")
-        if product in MAGNESIA_PRODUCTS and "induction furnace" in normalized_processes and not lining_systems:
-            if direction.get("evidence_status") == "已确认":
-                errors.append(f"{prefix}: magnesia/spinel cannot be confirmed for an induction furnace without confirmed lining chemistry")
-            else:
-                warnings.append(f"{prefix}: confirm acid/basic/neutral induction-furnace lining chemistry")
-
     if not directions and score >= 55:
         warnings.append("medium/high match has no procurement direction")
     if data.get("research_status") == "complete" and match.get("official_core_evidence") is False:
         warnings.append("research marked complete without official core evidence")
     if match.get("confidence") == "高" and (identity == "ambiguous" or match.get("official_core_evidence") is False):
-        errors.append("high confidence conflicts with ambiguous identity or missing official core evidence")
+        warnings.append("review high confidence with ambiguous identity or missing official core evidence")
 
     return {
         "valid": not errors,
@@ -240,9 +222,9 @@ def check_evidence_ids(value: Any, source_ids: set[str], prefix: str, errors: li
             errors.append(f"{prefix}.evidence_ids references unknown source id: {evidence_id}")
 
 
-def make_case(*, high: bool = True, invalid_graphite: bool = False) -> dict[str, Any]:
-    process = "induction furnace" if invalid_graphite else "EAF"
-    product = "Graphite Electrode" if high or invalid_graphite else "Wax for Precision Casting"
+def make_case(*, high: bool = True, induction_graphite: bool = False) -> dict[str, Any]:
+    process = "induction furnace" if induction_graphite else "EAF"
+    product = "Graphite Electrode" if high or induction_graphite else "Wax for Precision Casting"
     return {
         "company": "Self Test Company",
         "identity_status": "confirmed",
@@ -291,7 +273,7 @@ def make_case(*, high: bool = True, invalid_graphite: bool = False) -> dict[str,
 def self_test() -> int:
     high = validate(make_case(high=True))
     low = validate(make_case(high=False))
-    invalid = validate(make_case(high=True, invalid_graphite=True))
+    semantic_case = validate(make_case(high=True, induction_graphite=True))
     new_product_case = make_case(high=False)
     new_product_case["procurement_directions"][0]["product"] = "Fumed Silica"
     new_product = validate(new_product_case)
@@ -301,7 +283,7 @@ def self_test() -> int:
     checks = [
         (high["valid"] and high["score"] == 85 and high["level"] == "高", "high EAF case"),
         (low["valid"] and low["score"] == 20 and low["level"] == "低", "low product-fit case"),
-        (not invalid["valid"] and any("Graphite Electrode" in error for error in invalid["errors"]), "invalid graphite case"),
+        (semantic_case["valid"], "business semantics are not a structural gate"),
         (new_product["valid"], "new catalog product case"),
         (not retired_product["valid"], "retired catalog product case"),
     ]

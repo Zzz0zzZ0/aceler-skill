@@ -1,5 +1,9 @@
 # Research, scoring, and report contract
 
+## Input contract
+
+Only a company name is required. Inputs may come from a spreadsheet, API, manual entry, database, or another business system and may omit website, LinkedIn, country, industry, rating, background, contacts, plant, or registration data. Supplied fields are identity hints to verify, not ground truth. Missing fields mean `unknown`; they are not negative evidence, do not reduce any scoring component, and do not justify a zero score or `其他/公开资料不足` role. Base the entity, operating role, process, and product mapping on the evidence gathered for this run.
+
 ## Evidence states
 
 - `已确认`: a current, relevant source directly supports the company-specific claim.
@@ -43,6 +47,8 @@ Score the product and process fit with five integer components:
 
 The validator sums the components and rounds down to the nearest 5 to avoid false precision. Procurement evidence, supplier status, certification, access, geography, and source count do not change this score; keep them in confidence, research status, entry barrier, evidence status, or next question.
 
+Absence of a public purchase order, named supplier, formulation, furnace model, or exact consumable specification is not evidence of no technical need. When the company-specific operation is confirmed but these details are unavailable, score the evidenced process/channel fit and mark the product direction `推测` or `公开资料未确认`. A zero score is reserved for cases where the evidence supports no credible catalog product, process, or technical channel route after checking the full catalog.
+
 Use these anchors consistently:
 
 | Component | None | Weak/remote | Relevant | Strong/core |
@@ -59,6 +65,9 @@ Use these cross-company calibration ranges as consistency checks, not automatic 
 
 - A confirmed broad refractory manufacturer with at least three credible catalog mappings will normally fall in `80–95`. Unknown suppliers or competitive overlap do not lower that range.
 - A confirmed abrasive manufacturer using at least one mapped abrasive grain will normally fall in `55–75`; evidence of multiple mapped grain families or broad recurring production can support `65–80`. Lack of a public supplier or purchase record does not lower product/process fit.
+- Diamond, CBN, tungsten-carbide, superabrasive, or tool-only activity does not establish use of silicon carbide or fused-alumina grains. Without company-specific evidence of a mapped grain or process, treat that adjacency as no catalog fit.
+- A confirmed metal foundry with melting and casting operations has non-zero refractory/consumable process fit even when the furnace type, lining chemistry, or purchasing route is unpublished. Keep exact products conditional until their application is evidenced; missing detail changes confidence and next questions, not the existence of the foundry route.
+- A confirmed engineering, refractory-service, installation, specification, or material-delivery business has non-zero channel fit when evidence shows it controls or influences relevant materials or projects. An unpublished purchase order changes confidence and evidence status, not `company_role_fit`.
 - A confirmed cement plant has non-zero refractory product/process fit even when it buys installed systems through an EPC or maintenance contractor. With only plant-level evidence and no kiln/lining detail, it will normally fall in `25–45`; stronger kiln/application evidence can support a higher score.
 - An equipment OEM that neither formulates nor procures relevant materials will normally fall in `0–20`.
 - An induction-equipment OEM with an officially confirmed melting application normally has a `20–40` technical/channel fit even when its consumable package and procurement role remain unconfirmed.
@@ -144,6 +153,8 @@ Allowed JSON values:
 - `evidence_status`: `已确认`, `推测`, or `公开资料未确认`
 
 Run `python3 scripts/validate_assessment.py assessment.json`. Use its computed score and level in the report.
+
+The validator hard-checks only structure, allowed values, score ranges, and evidence-reference integrity. Product/process meaning is evaluated from the full evidence by the researcher under this contract; free-text process wording must never become a string-matching rejection gate. Plausibility conflicts may be reported as warnings for review, but do not invalidate an otherwise well-formed assessment.
 
 ## Final report template
 

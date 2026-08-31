@@ -72,6 +72,8 @@ These are qualification routes, not proof that a named company buys the product.
 
 Potential raw-material directions include silicon carbide, dead burned magnesite, fused magnesite, tabular alumina, brown/white fused alumina, bauxite, chamotte, mullite, high alumina cement, calcium aluminate, spinel, calcined alpha alumina, and steel fiber. Steel rod is application-dependent and requires confirmation of its lining, anchoring, or reinforcement use. Match every direction to the manufacturer's actual shaped/unshaped product range and chemistry. Magnesia bricks and magnesia carbon bricks are finished-product opportunities only when it distributes or consumes bricks rather than making competing bricks itself. Treat `Calcium Aluminate Cement & PAC` as ambiguous until the prospect confirms whether the need is refractory cement or polyaluminium chloride.
 
+A company-specific refractory product family is enough to establish the relevant manufacturing process and a technical raw-material route; it is not proof of the exact input or purchase. Score the process/catalog fit from that supported product family, keep the raw-material direction `推测`, and ask for formulation, grade, supplier, and purchasing details. Do not reduce the product/process score merely because those private details are absent.
+
 ### Steelmaking
 
 - Confirmed EAF: graphite electrodes can be relevant. Also evaluate magnesia bricks, magnesia carbon bricks, dead burned/fused magnesite, silicon carbide, tabular alumina, calcium aluminate, spinel, calcined alpha alumina, and high alumina cement against the specific furnace, ladle, tundish, or maintenance application.
@@ -81,6 +83,8 @@ Potential raw-material directions include silicon carbide, dead burned magnesite
 - Reheating/heat-treatment furnace: bauxite, chamotte, mullite, SiC, tabular alumina, high alumina cement, calcium aluminate, and steel fiber may fit linings or castables; confirm whether the company buys raw materials, monolithics, or installed systems.
 
 ### Foundry and investment casting
+
+A company-specific metal melting and casting operation establishes a non-zero foundry refractory/consumable route even when public sources omit the furnace type, lining chemistry, or supplier. Do not invent a precise consumable: use the confirmed casting subtype to select only defensible directions, mark unresolved directions `推测` or `公开资料未确认`, and ask for furnace, alloy, mould, lining, and purchase details.
 
 - Investment casting: wax for precision casting and ceramic core can be direct consumable directions; confirm alloy, process, dimensions, and core system.
 - Investment-casting shell: fused silica, white fused alumina, and mullite can be technical raw-material directions when the company's shell flour/stucco system is evidenced; confirm binder, layer, particle size, alloy, and firing conditions.
@@ -92,6 +96,8 @@ Potential raw-material directions include silicon carbide, dead burned magnesite
 Primary directions are silicon carbide, brown fused alumina, and white fused alumina. Calcined alpha alumina and fused silica may fit specialty abrasive or polishing applications only with evidence. Confirm grit or particle size, FEPA/JIS or customer standard, chemistry, bulk density, magnetic content, application, and packaging.
 
 For a confirmed manufacturer of bonded, coated, or nonwoven abrasives, grinding wheels, cutting discs, or polishing media, official evidence that its products use silicon carbide, aluminum oxide/corundum, or white/brown alumina establishes product/process fit and recurring technical consumption. These grains are relevant production inputs even though they become internal components of the finished abrasive product. Do not require a public supplier or purchase record to recognize that fit; keep the procurement direction `推测` unless the exact input or purchase is directly evidenced. Distinguish manufacturers from tool-only resellers and distributors.
+
+Diamond, CBN, tungsten-carbide, superabrasive, cutting-tool, or polishing-tool adjacency alone does not establish use of Silicon Carbide, Brown Fused Alumina, or White Fused Alumina. Require company-specific evidence of the mapped grain, abrasive composition, or corresponding manufacturing process before adding those directions or awarding catalog fit.
 
 ### Ceramics
 
@@ -108,6 +114,8 @@ Steel Fiber is a direct technical direction for fiber-reinforced concrete, subje
 ### Engineering, refractory service, and industrial equipment
 
 Treat as a potential project/channel route first. Raw-material fit becomes stronger only when the company formulates monolithics, produces precast shapes, buys installation materials, specifies brands, or procures on behalf of an owner. A confirmed induction-melting application creates a non-zero technical route for Aluminum Silicon Ceramic Crucible and, depending on furnace design and lining chemistry, fused silica, mullite, silicon carbide, tabular alumina, calcium-aluminate/high-alumina binders, and steel fiber. Do not recommend Graphite Electrode for induction equipment. Identify the end-user process, furnace/lining design, whether the OEM supplies or specifies the consumable package, and who holds the purchase order.
+
+Confirmed delivery, installation, repair, formulation, specification control, or distribution of relevant materials establishes company-role/channel fit even if no public source names the purchase-order holder. Keep direct raw-material buying unconfirmed, but do not erase the evidenced channel route or score it as zero.
 
 ### Feed, fertilizer, chemical, paper, paint, plastic, rubber, medicine, and electrical applications
 

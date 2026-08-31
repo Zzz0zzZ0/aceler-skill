@@ -24,6 +24,12 @@ Read both files before researching:
 
 ## Workflow
 
+### 0. Treat the input as an incomplete identity seed
+
+The input may come from a CRM, spreadsheet, API, manual entry, or another module, and it may contain only a company name. Require only the name. Treat any supplied URL, country, industry, rating, background, plant, brand, or registration identifier as an unverified identity hint until current evidence supports it.
+
+Missing input metadata is unknown, not negative evidence. It must not lower product/process fit, force `其他/公开资料不足`, or justify a zero score. Resolve the entity, operating role, process, and product mapping from the researched evidence; put genuine unresolved facts in identity status, research status, confidence, evidence status, and next questions.
+
 ### 1. Resolve the legal/business entity
 
 Collect the supplied company name, URL, country, plant, brand, and any registration identifier.
@@ -97,7 +103,7 @@ Create a structured assessment following `references/report-contract.md`. Run:
 python3 scripts/validate_assessment.py /absolute/path/to/assessment.json
 ```
 
-Use the returned `score`, `level`, `errors`, and `warnings`. Fix validation errors before reporting. Do not override the computed percentage or level by intuition.
+Use the returned `score`, `level`, `errors`, and `warnings`. Fix structural, enum, range, catalog-vocabulary, and evidence-reference errors before reporting; review warnings without treating them as automatic rejection. Product/process meaning remains a full-evidence judgment under this skill, not a local string-matching decision. Do not override the computed percentage or level by intuition.
 
 The score measures product and process fit only. Procurement likelihood, supplier status, certification, access, geography, and source count must not change it; record those separately as confidence, research status, entry barrier, evidence status, or next questions.
 
@@ -128,6 +134,7 @@ Before answering, verify all of the following:
 - Large-company barriers cover supplier registration, technical/quality certification, sample or plant trials, procurement level, and project/EPC control when relevant.
 - No module repeats another module's content.
 - No unverified purchase volume, specification, incumbent supplier, project award, or purchasing authority is stated as fact.
+- Missing fields in the input seed were not treated as negative evidence or score deductions.
 
 ## Local self-test
 
